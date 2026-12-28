@@ -47,7 +47,9 @@ def build_summary_paragraph(r: AnalysisResults) -> str:
     alpha_ann = r.capm.alpha_annualized
 
     beta_phrase = (
-        "slightly less market-sensitive than the index"
+        "less market-sensitive than the index"
+        if beta < 0.90
+        else "slightly less market-sensitive than the index"
         if beta < 0.97
         else "about as market-sensitive as the index"
         if beta <= 1.03
@@ -70,17 +72,23 @@ def build_summary_paragraph(r: AnalysisResults) -> str:
     alpha_sig = _sig_label(r.ff3.alpha_daily.p_value)
     smb_dir = "smaller" if r.ff3.smb.estimate > 0 else "larger"
     hml_dir = "value" if r.ff3.hml.estimate > 0 else "growth"
-    # Draw the factor-tilt conclusion only when both alpha estimates are
-    # statistically indistinguishable from zero.
+    # Say so only when both alpha estimates are statistically
+    # indistinguishable from zero.
     both_alphas_null = (
         r.capm.alpha_daily.p_value >= 0.10 and r.ff3.alpha_daily.p_value >= 0.10
     )
     conclusion = (
-        " With both alpha estimates this close to zero, the factor tilts account for the "
-        "return difference versus SPY."
+        " Neither alpha can be told apart from zero in five years of data."
         if both_alphas_null
         else ""
     )
+    # The factor library posts late, so its sample can stop short of the prices.
+    n_short = r.capm.n_obs - r.ff3.n_obs
+    if n_short > 0:
+        conclusion += (
+            f" The factor regression covers {n_short} fewer trading days than the CAPM "
+            "regression, so part of the gap between the two alphas can come from the dates."
+        )
 
     return (
         f"Over the {r.start_date:%b %d, %Y} to {r.end_date:%b %d, %Y} window the equal-weighted "

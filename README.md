@@ -44,8 +44,10 @@ from that run:
 | FF3 alpha (annualized, p-value) | 0.38% (p = 0.91) | n/a |
 
 The CAPM alpha of about 4% a year has a p-value of 0.25, and the
-three-factor regression shrinks it to about 0.4% (p = 0.91); the fit
-attributes the extra return over SPY to defensive size and value tilts.
+three-factor regression puts it at about 0.4% (p = 0.91). Neither can be
+told apart from zero in five years of data. The factor data ends on
+September 30, 2026, six weeks before the prices do, so part of the drop
+comes from the dates and not from the size and value tilts.
 Numbers from a fresh run will differ slightly because the window end
 moves with the run date.
 
@@ -150,10 +152,11 @@ output/          rendered tear sheet + charts (gitignored)
 
 ## Tests
 
-`pytest` runs 23 unit tests. The metric tests verify against values
+`pytest` runs 25 unit tests. The metric tests verify against values
 computed by hand on synthetic series, for example a known price path with
 an exact −20% drawdown and known peak/trough/recovery dates, and VaR on
 evenly spaced returns where the percentile falls exactly on a data point.
 The regression tests recover exact coefficients from noise-free
 constructions and check that inference behaves sensibly on seeded noisy
-data. All random draws use fixed seeds.
+data. Two tests check that the written interpretation matches the numbers
+behind it. All random draws use fixed seeds.
